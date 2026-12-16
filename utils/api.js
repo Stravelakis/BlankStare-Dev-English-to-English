@@ -151,6 +151,10 @@ async function generate({
 }) {
   const roster  = await getRoster(settings);
   const resting = await getResting();
+  // With no key there is only one AI to ask, so a free key is the way out of
+  // every failure. The panel turns these codes into its own words and a button.
+  const keyless = usableProviders(settings).every(p => !PROVIDERS[p].needsKey);
+  let blocked = false;
   let chain = image
     ? visionChain(usableProviders(settings), roster.items, resting)
     : chainFor(roster.items, mode, resting);
@@ -167,7 +171,7 @@ async function generate({
   if (!chain.length) {
     onError(Object.assign(new Error(image
       ? 'No free model that can read images is available right now. Try again in a minute.'
-      : 'Every free model is busy right now. Wait a minute and try again.'), { partial: '' }));
+      : 'Every free model is busy right now. Wait a minute and try again.'), { partial: '', code: keyless ? 'nokey-busy' : '' }));
     return;
   }
 
@@ -203,6 +207,7 @@ async function generate({
     }
 
     lastFailure = result;
+    if (result.blocked) blocked = true;
     const scope = await rest(entry, result.status, result.error);
     lastWhy = restFor(result.status, result.error).ms >= 24 * 3600 * 1000 && scope === 'model'
       ? 'is no longer available' : 'was busy';
@@ -212,7 +217,8 @@ async function generate({
   }
 
   onStatus('');
-  onError(Object.assign(new Error(describeFailure(lastFailure)), { partial: '', status: lastFailure?.status }));
+  const code = !keyless || lastFailure?.status === 0 ? '' : blocked ? 'nokey-blocked' : 'nokey-busy';
+  onError(Object.assign(new Error(describeFailure(lastFailure)), { partial: '', status: lastFailure?.status, code }));
 }
 
 function shortName(entry) {
@@ -310,7 +316,8 @@ async function runHttpStream({ entry, key, systemPrompt, userPrompt, image, maxT
     cleanup();
     const errData = await response.json().catch(() => ({}));
     const raw = Array.isArray(errData) ? errData[0] : errData;
-    return { ok: false, status: response.status, error: raw?.error?.message || '', partial: '' };
+    return { ok: false, status: response.status, error: raw?.error?.message || '', partial: '',
+      blocked: isBlocked(response.status, response.headers.get('retry-after')) };
   }
 
   // A 2xx with no body is possible (a 204, or a proxy that strips it). Reading

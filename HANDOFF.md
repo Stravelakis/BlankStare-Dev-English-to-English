@@ -1,6 +1,6 @@
 # Handoff: BlankStare
 
-_Last updated: 2026-11-21 · by: Claude Code · version: v0.8.1 (21 Nov 2026), Web Store submission prepared_
+_Last updated: 2026-12-16 · by: Claude Code · version: v0.8.2 (16 Dec 2026), Web Store listing filled in, not submitted_
 
 ## In one paragraph
 
@@ -10,6 +10,21 @@ models, which broke the extension for everyone) with a self-correcting list
 rebuilt daily from The Nein and each provider's own catalogue. Works with no
 key (OVHcloud), better with a free Gemini or Groq key. Released on GitHub;
 not on the Chrome Web Store yet. Plan and sources: PLAN-v0.8.md.
+
+## v0.8.2 (16 Dec 2026)
+
+- **Blocked no-key AI:** a 429 with `retry-after` over an hour counts as
+  blocked (`isBlocked()` in utils/pure.js). With no key saved, `generate()`
+  errors carry `code` `nokey-blocked` / `nokey-busy`; the panel shows its own
+  text (EN/EL) and an **Add a free key** button that opens Settings. Every try
+  asks OVH again, so it recovers by itself when the block ends.
+- **Tested** in Chrome for Testing 159 against the real block on this laptop
+  (still on: 1,312,833s left on 16/12, so about 31 Dec), plus simulated busy
+  and recovery. `npm test`: 63 pass.
+- The old test browser (`ms-playwright`) is gone from this laptop. Use
+  `CHROMIUM_PATH=C:/Users/Lambros/.cache/puppeteer/chrome/win64-159.0.8154.59/chrome-win64/chrome.exe`.
+- **Web Store:** Ak has filled in the dashboard draft (item
+  `hogaepnhjhbpkclhhfkkljfiabnofamm`). Left: upload the 0.8.2 zip, submit.
 
 ## Docs site v2, three reading levels (22 Nov 2026)
 
@@ -22,7 +37,7 @@ not on the Chrome Web Store yet. Plan and sources: PLAN-v0.8.md.
   3. `LICENSE` says the footer "Built by Lambros Stravelakis, skilitsa.com" must stay in the UI; the panel footer now says stravelakis.com and Report.
   4. `HANDOFF` said 61 tests; there are 62.
   5. `keyHint` regexes in `utils/pure.js` are never used (Settings uses its own `KEY_PREFIX`).
-  6. Known from before: a blocked OVHcloud address shows endless "busy" instead of "add a free key".
+  6. ~~A blocked OVHcloud address shows endless "busy" instead of "add a free key".~~ Fixed in v0.8.2.
   7. The Gemini Live key goes in the WebSocket URL query string; YouTube's key in the query string.
   8. The docs front-page sidebar links (#features etc.) do not exist on the Privacy page.
 - **Not confirmed:** Settings' "Orpheus about 100 a day free" and "YouTube about 100 searches a day" are provider quotas not checkable in code (not repeated in the docs). Right-click and Alt+Shift+E opening the panel were not driven by any test.
@@ -103,7 +118,7 @@ not on the Chrome Web Store yet. Plan and sources: PLAN-v0.8.md.
 ## Next steps, in order
 
 1. Ak: register the Chrome Web Store developer account and submit, following
-   `store/LISTING.md`. Upload `blankstare-v0.8.1.zip` (built from the tag).
+   `store/LISTING.md`. Upload `blankstare-v0.8.2.zip` (built from the tag).
 2. Ak tries, in a real Chrome: toolbar icon and right-click open the panel in
    that tab only; Alt+Shift+E; Full page after moving to another page.
 3. Copy the DotField speed fix into the shared docs theme.

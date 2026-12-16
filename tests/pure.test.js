@@ -17,6 +17,7 @@ const {
   buildRoster,
   chainFor,
   restFor,
+  isBlocked,
   requestExtras,
   transportFor,
   normalizeText,
@@ -241,6 +242,13 @@ test('chainFor: resting models and resting providers are skipped until their tim
   const chain = chainFor(roster, 'normal', { 'groq:*': 2000, 'ovh:Qwen3.8-27B': 2000 }, now);
   assert.deepStrictEqual(chain.map(x => x.model), ['gpt-oss-20b']);
   assert.strictEqual(chainFor(roster, 'normal', { 'groq:*': 2000 }, 3000).length, 3);
+});
+
+test('isBlocked: a wait of weeks is a block, a wait of seconds is busy', () => {
+  assert.strictEqual(isBlocked(429, '1312833'), true);
+  assert.strictEqual(isBlocked(429, '30'), false);
+  assert.strictEqual(isBlocked(429, null), false);
+  assert.strictEqual(isBlocked(503, '1312833'), false);
 });
 
 test('restFor: gone models rest a day, busy ones a minute, a bad key benches the provider', () => {

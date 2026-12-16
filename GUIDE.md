@@ -145,6 +145,7 @@ free AI** (OVHcloud, Google Gemini and Groq cards, Today's models, Try first),
 
 | Symptom | Cause | Fix |
 |---|---|---|
+| "Not accepting requests from your internet connection" | The no-key AI (OVHcloud) has blocked your connection, sometimes for weeks | Press **Add a free key** and add a free Gemini or Groq key |
 | Answers are slow | The no-key AI (OVHcloud) is busy | Wait, or add a free Gemini or Groq key in Settings |
 | A key is refused | Mistyped, or deleted at the provider | Paste a new key. BlankStare sets that provider aside for the day and uses the others |
 | A model rests for a minute | It was busy | Nothing: BlankStare tries the next one |
