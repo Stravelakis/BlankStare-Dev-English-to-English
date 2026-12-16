@@ -24,7 +24,9 @@ const I18N = {
     ytSection:'📺 YouTube explanation',
     customQ:'💬 Ask a follow-up',
     customQPlaceholder:'Ask anything about the selected text…',
-    ask:'Ask', search:'Search', tryAgain:'Try again',
+    ask:'Ask', search:'Search', tryAgain:'Try again', getKey:'Add a free key',
+    errBlocked:'The free AI that needs no key is not accepting requests from your internet connection. Add a free Google Gemini or Groq key in Settings. It takes about three minutes and needs no card.',
+    errBusy:'The free AI that needs no key is busy. Wait a minute and try again, or add a free Google Gemini or Groq key in Settings for faster answers.',
     greekWarning:'This looks like Greek text. BlankStare translates <strong>English developer content</strong> into plain English. Select an English error message, README, or code snippet. To receive the translation <em>in Greek</em>, use the EN→EL toggle above — but keep selecting English dev text.',
     voiceShortened:'Read aloud was shortened to fit the voice limit.',
     recent:'Recent explanations',
@@ -49,7 +51,9 @@ const I18N = {
     ytSection:'📺 Εξήγηση YouTube',
     customQ:'💬 Κάνε ερώτηση',
     customQPlaceholder:'Ρώτησε οτιδήποτε για το επιλεγμένο κείμενο…',
-    ask:'Ρώτα', search:'Αναζήτηση', tryAgain:'Δοκίμασε ξανά',
+    ask:'Ρώτα', search:'Αναζήτηση', tryAgain:'Δοκίμασε ξανά', getKey:'Πρόσθεσε δωρεάν κλειδί',
+    errBlocked:'Το δωρεάν AI χωρίς κλειδί δεν δέχεται αιτήματα από τη σύνδεσή σου. Πρόσθεσε ένα δωρεάν κλειδί Google Gemini ή Groq στις Ρυθμίσεις. Θέλει περίπου τρία λεπτά και δεν χρειάζεται κάρτα.',
+    errBusy:'Το δωρεάν AI χωρίς κλειδί είναι απασχολημένο. Περίμενε ένα λεπτό και δοκίμασε ξανά, ή πρόσθεσε ένα δωρεάν κλειδί Google Gemini ή Groq στις Ρυθμίσεις για πιο γρήγορες απαντήσεις.',
     greekWarning:'Αυτό μοιάζει με ελληνικό κείμενο. Το BlankStare μεταφράζει <strong>αγγλικό developer περιεχόμενο</strong> σε απλά λόγια. Επίλεξε αγγλικό μήνυμα σφάλματος, κώδικα ή τεκμηρίωση.',
     voiceShortened:'Η ανάγνωση συντομεύτηκε για να χωρέσει στο όριο της φωνής.',
     recent:'Πρόσφατες εξηγήσεις',
@@ -107,6 +111,7 @@ const el = {
   customQResult:     $('custom-q-result'),
   errorMessage:      $('error-message'),
   errorRetryBtn:     $('error-retry-btn'),
+  errorKeyBtn:       $('error-key-btn'),
 };
 
 // ══ APP STATE ═════════════════════════════════════════════════════════════════
@@ -477,10 +482,23 @@ async function explainText(text, mode = 'normal', image = null) {
         return;
       }
 
-      el.errorMessage.textContent = err.message || 'Something went wrong.';
-      showState('error');
+      showError(errorText(err), !!err.code);
     },
   });
+}
+
+// With no key, "busy" and "blocked" both have a way out: a free key.
+function errorText(err) {
+  const t = I18N[currentLang] || I18N.en;
+  return err.code === 'nokey-blocked' ? t.errBlocked
+       : err.code === 'nokey-busy'    ? t.errBusy
+       : err.message || 'Something went wrong.';
+}
+
+function showError(message, offerKey = false) {
+  el.errorMessage.textContent = message;
+  el.errorKeyBtn?.classList.toggle('hidden', !offerKey);
+  showState('error');
 }
 
 // ══ COPY ══════════════════════════════════════════════════════════════════════
@@ -623,7 +641,7 @@ async function runGlossary(sourceText) {
     ).join('');
   } catch (err) {
     if (err?.name === 'AbortError') return;
-    el.jargonResults.innerHTML = `<div class="jargon-loading">${esc(err.message)}</div>`;
+    el.jargonResults.innerHTML = `<div class="jargon-loading">${esc(errorText(err))}</div>`;
   }
 }
 
@@ -637,16 +655,14 @@ async function handleFullPage() {
     const res = await chrome.tabs.sendMessage(tabId, { type: 'GET_PAGE_CONTENT' });
     const txt = (res?.text || '').slice(0, MAX_PAGE_CHARS);
     if (!txt) {
-      el.errorMessage.textContent = 'There was no readable text on this page. Try selecting the part you want instead.';
-      showState('error');
+      showError('There was no readable text on this page. Try selecting the part you want instead.');
       return;
     }
     explainText(txt, 'fullpage');
   } catch (_) {
     // No content script answered: a browser page (chrome://, the Web Store,
     // PDFs) or a tab opened before BlankStare was installed or updated.
-    el.errorMessage.textContent = 'BlankStare cannot read this page. If it is a normal web page, reload it once and try again. Otherwise select the text you want instead.';
-    showState('error');
+    showError('BlankStare cannot read this page. If it is a normal web page, reload it once and try again. Otherwise select the text you want instead.');
   }
 }
 
@@ -713,8 +729,7 @@ async function handlePaste(e) {
     const image = await shrinkImage(item.getAsFile(), 1600);
     explainText('', 'normal', image);
   } catch (_) {
-    el.errorMessage.textContent = 'That image could not be read. Try a PNG or JPG screenshot.';
-    showState('error');
+    showError('That image could not be read. Try a PNG or JPG screenshot.');
   }
 }
 
@@ -761,7 +776,7 @@ async function handleCustomQuestion() {
     },
     onDone:  full => { paint(el.customQResult, full); setLoading(el.customQBtn, false); },
     onError: err => {
-      el.customQResult.textContent = '❌ ' + err.message;
+      el.customQResult.textContent = '❌ ' + errorText(err);
       el.customQResult.classList.remove('hidden');
       setLoading(el.customQBtn, false);
     },
@@ -883,6 +898,7 @@ el.clearBtn?.addEventListener('click', () => {
   showState('welcome');
 });
 
+el.errorKeyBtn?.addEventListener('click', openSettings);
 el.errorRetryBtn?.addEventListener('click', () => { if (currentText) explainText(currentText); });
 
 el.langToggle?.addEventListener('click', () => {

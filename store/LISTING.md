@@ -2,14 +2,14 @@
 
 Everything to paste into the developer dashboard
 (https://chrome.google.com/webstore/devconsole), field by field.
-Prepared 21/11/2026 for version 0.8.1.
+Prepared 21/11/2026, updated 16/12/2026 for version 0.8.2.
 
 ## Package
 
-- **File:** `blankstare-v0.8.1.zip`, built from the `v0.8.1` tag with:
+- **File:** `blankstare-v0.8.2.zip`, built from the `v0.8.2` tag with:
 
   ```bash
-  git archive --format=zip -o blankstare-v0.8.1.zip v0.8.1 manifest.json background.js content.js sidepanel settings utils vendor fonts icons LICENSE NOTICE
+  git archive --format=zip -o blankstare-v0.8.2.zip v0.8.2 manifest.json background.js content.js sidepanel settings utils vendor fonts icons LICENSE NOTICE
   ```
 
 ## Store listing tab
@@ -61,7 +61,8 @@ Prepared 21/11/2026 for version 0.8.1.
   Explains developer text (error messages, documentation, instructions) that the user selects, in plain English or Greek, in the browser side panel.
   ```
 
-- **Permission justifications:**
+- **Permission justifications:** the dashboard has one box for all host
+  permissions (1,000 characters). The content script line goes there too.
 
   | Permission | Justification to paste |
   |---|---|
@@ -92,5 +93,10 @@ Prepared 21/11/2026 for version 0.8.1.
 
 - The content script on all sites usually means an in-depth review, which can
   take longer than a few days.
-- If the reviewer asks how to test: install, select any text on a web page,
-  right-click "Explain with BlankStare". No key or account needed.
+- **Test instructions** page (under Access):
+
+  ```text
+  No account or key needed. Open any normal web page, select some text, right-click and choose "Explain with BlankStare". The side panel opens and explains the text.
+
+  The no-key AI (OVHcloud) sometimes refuses an internet address. If that happens the panel says so and shows "Add a free key": a free Google Gemini key from https://aistudio.google.com/apikey works at once.
+  ```

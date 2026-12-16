@@ -5,6 +5,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), version
 
 ## [Unreleased]
 
+## [0.8.2] - 2026-12-16
+
+### Fixed
+- When the no-key AI refuses your internet connection, the panel now says so
+  and offers an **Add a free key** button. Before, it said every model was busy
+  and to wait a minute, which could never help.
+- The same button appears when the no-key AI is just busy.
+- The buttons on the error screen had dark text on a dark face. They are
+  readable now.
+
 ## [0.8.1] - 2026-11-21
 
 ### Changed

@@ -251,6 +251,13 @@ function restFor(status, message = '') {
   return { scope: 'model', ms: 15 * 1000 };
 }
 
+// Busy or blocked? A busy service says "retry in seconds". OVH's no-key lane
+// also refuses some internet addresses for weeks (seen 21/11/2026 and again
+// 16/12/2026: retry-after of 15 to 40 days). Waiting a minute cannot help then.
+function isBlocked(status, retryAfterSeconds) {
+  return status === 429 && Number(retryAfterSeconds) > 3600;
+}
+
 // Per-model request extras, all verified 19/11/2026. Groq's reasoning models
 // spend tokens thinking before answering; "low" keeps that short so the answer
 // is not starved. OVH returns its thinking in a separate field, so it only
@@ -525,6 +532,7 @@ if (typeof module !== 'undefined' && module.exports) {
     buildRoster,
     chainFor,
     restFor,
+    isBlocked,
     requestExtras,
     transportFor,
     isCandidate,
